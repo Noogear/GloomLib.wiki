@@ -10,7 +10,8 @@
 - collect: <collectionVariable>
   op: "<operation>"
   match:
-    - op: "<operator>"
+    - check: "$it"
+      op: "<operator>"
       value: <value>
   store: "resultVar"         # count/index/find/filter 必填
   on_fail:                   # exists/all 可选
@@ -21,7 +22,7 @@
 |------|------|------|------|
 | `collect` | String | **是** | 集合变量名 |
 | `op` | String | **是** | 操作类型 |
-| `match` | List | **是** | 匹配条件列表（多条件为 AND 关系） |
+| `match` | List | **是** | 内联谓词子脚本（标准 `check` 节点列表，AND 关系） |
 | `store` | String | 视操作 | 结果存储变量名 |
 | `on_fail` | List | 否 | 量词操作失败时执行的节点列表 |
 
@@ -46,7 +47,8 @@
 - collect: items
   op: exists
   match:
-    - op: "contains"
+    - check: "$it"
+      op: "contains"
       value: "sword"
   on_fail:
     - action: "sendMessage"
@@ -57,7 +59,8 @@
 - collect: scores
   op: all
   match:
-    - op: ">="
+    - check: "$it"
+      op: ">="
       value: 60
   on_fail:
     - action: "sendMessage"
@@ -67,7 +70,8 @@
 - collect: items
   op: "!exists"
   match:
-    - op: "contains"
+    - check: "$it"
+      op: "contains"
       value: "curse"
 ```
 
@@ -84,7 +88,8 @@
   op: index
   store: "foundIndex"
   match:
-    - op: "=="
+    - check: "$it"
+      op: "=="
       value: "sword"
 
 # 查找第一个以 "sw" 开头的元素
@@ -92,7 +97,8 @@
   op: find
   store: "foundItem"
   match:
-    - op: "starts_with"
+    - check: "$it"
+      op: "starts_with"
       value: "sw"
 ```
 
@@ -109,7 +115,8 @@
   op: count
   store: "matchCount"
   match:
-    - op: "contains"
+    - check: "$it"
+      op: "contains"
       value: "s"
 
 # 筛选出所有包含 "s" 的元素
@@ -117,30 +124,100 @@
   op: filter
   store: "filteredItems"
   match:
-    - op: "contains"
+    - check: "$it"
+      op: "contains"
       value: "s"
 ```
 
 ---
 
-## match 条件
+## match 谓词
 
-`match` 列表中的每个条件复用 `check` 的全套操作符（`==`、`!=`、`>`、`contains`、`matches` 等），并支持 `!` 前缀取反。
+`match` 是一个内联谓词子脚本——使用标准的 `check` 节点语法。`$it` 指代当前迭代的元素本身。
 
-**多个条件之间为 AND 关系**——元素必须满足所有条件才算匹配。
+**多个 check 之间为 AND 关系**——元素必须满足所有条件才算匹配。
 
 ```yaml
 # 同时满足：包含 "o" 且以 "d" 结尾
 - collect: items
   op: exists
   match:
-    - op: "contains"
+    - check: "$it"
+      op: "contains"
       value: "o"
-    - op: "ends_with"
+    - check: "$it"
+      op: "ends_with"
       value: "d"
 ```
 
-> 操作符完整列表 → [[脚本引擎 - 操作符参考|Script-Engine#操作符完整参考]]
+### 属性访问
+
+通过 `check:` 指定属性路径（而非 `$it`），可以访问元素的子属性进行比较：
+
+```yaml
+match:
+  - check: "type.name"       # 访问 element.getType().getName()
+    op: "=="
+    value: "DIAMOND_SWORD"
+  - check: "amount"          # 访问 element.getAmount()
+    op: ">"
+    value: 5
+```
+
+| `check` 值 | 说明 |
+|------------|------|
+| `$it` | 元素本身（默认） |
+| `fieldName` | 单级属性，等价于 `element.getFieldName()` |
+| `a.b.c` | 多级属性链，等价于 `element.getA().getB().getC()` |
+
+**属性路径规则：**
+- 用 `.` 分隔多级属性，例如 `"type.name"` 等价于 Java 的 `item.getType().getName()`
+- 属性名对应 getter 方法（自动加 `get` 前缀，布尔属性也支持 `is` 前缀）
+
+**示例：检查背包物品**
+
+```yaml
+variables:
+  inventory: "player.inventory"   # List<ItemStack>
+
+flow:
+  # 检查是否存在 type.name == "DIAMOND_SWORD" 且 amount > 5 的物品
+  - collect: inventory
+    op: exists
+    match:
+      - check: "type.name"
+        op: "=="
+        value: "DIAMOND_SWORD"
+      - check: "amount"
+        op: ">"
+        value: 5
+    on_fail:
+      - action: "sendMessage"
+        args: ["未找到足够数量的钻石剑"]
+      - return
+
+  # 筛选所有耐久低于 20 的工具
+  - collect: inventory
+    op: filter
+    store: "damagedItems"
+    match:
+      - check: "durability"
+        op: "<"
+        value: 20
+```
+
+可以在同一个 `match` 列表中混合使用 `$it` 和属性访问：
+
+```yaml
+match:
+  - check: "$it"             # 先检查元素非空
+    op: "!null"
+  - check: "name"            # 再检查属性
+    op: "contains"
+    value: "Elite"
+```
+
+> 操作符完整列表 → [[操作符参考|Operators]]
 
 ---
 
@@ -189,7 +266,8 @@ flow:
   - collect: items
     op: exists
     match:
-      - op: "contains"
+      - check: "$it"
+        op: "contains"
         value: "rare"
     on_fail:
       - action: "sendMessage"
@@ -201,7 +279,8 @@ flow:
     op: count
     store: "rareCount"
     match:
-      - op: "contains"
+      - check: "$it"
+        op: "contains"
         value: "rare"
 
   # 3. 筛选所有稀有物品
@@ -209,7 +288,8 @@ flow:
     op: filter
     store: "rareItems"
     match:
-      - op: "contains"
+      - check: "$it"
+        op: "contains"
         value: "rare"
 
   - action: "processTrade"
@@ -230,7 +310,8 @@ flow:
   - collect: scores
     op: all
     match:
-      - op: ">="
+      - check: "$it"
+        op: ">="
         value: 60
     on_fail:
       - action: "sendMessage"
@@ -255,8 +336,10 @@ flow:
     op: find
     store: "target"
     match:
-      - op: "!null"
-      - op: "instanceof"
+      - check: "$it"
+        op: "!null"
+      - check: "$it"
+        op: "instanceof"
         value: "org.bukkit.entity.Player"
 
   - check: target
