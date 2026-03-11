@@ -217,7 +217,7 @@ match:
     value: "Elite"
 ```
 
-> 操作符完整列表 → [[操作符参考|Operators]]
+> 操作符完整列表 → [操作符参考](Operators)
 
 ---
 

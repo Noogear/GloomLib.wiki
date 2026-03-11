@@ -53,4 +53,4 @@
   store: "finalDmg"
 ```
 
-> 完整的运算符、函数、优先级参考 → [[数学表达式|Math-Expressions]]
+> 完整的运算符、函数、优先级参考 → [数学表达式](Math-Expressions)
