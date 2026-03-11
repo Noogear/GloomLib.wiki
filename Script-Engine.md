@@ -15,15 +15,15 @@ GloomLib Script — 高性能声明式 YAML 脚本引擎。
 
 | 节点 | 说明 |
 |------|------|
-| [[条件判断 check|Check-Node]] | 条件判断，满足则继续，不满足执行 `on_fail` |
-| [[动作调用 action|Action-Node]] | 调用已注册的动作 |
-| [[返回值 return|Return-Node]] | 返回值并终止脚本 |
-| [[多分支 switch|Switch-Node]] | 按变量值选择执行分支 |
-| [[数学运算 math|Math-Node]] | 数学表达式求值并存储结果 |
-| [[复合条件 any / all|Composite-Conditions]] | OR / AND 复合条件组合 |
-| [[集合操作 collect|Collect-Node]] | 集合遍历、筛选与聚合 |
-| [[操作符参考|Operators]] | 所有操作符的完整列表 |
-| [[数学表达式|Math-Expressions]] | 表达式语法、函数与运算符优先级 |
+| [条件判断 check](Check-Node) | 条件判断，满足则继续，不满足执行 `on_fail` |
+| [动作调用 action](Action-Node) | 调用已注册的动作 |
+| [返回值 return](Return-Node) | 返回值并终止脚本 |
+| [多分支 switch](Switch-Node) | 按变量值选择执行分支 |
+| [数学运算 math](Math-Node) | 数学表达式求值并存储结果 |
+| [复合条件 any / all](Composite-Conditions) | OR / AND 复合条件组合 |
+| [集合操作 collect](Collect-Node) | 集合遍历、筛选与聚合 |
+| [操作符参考](Operators) | 所有操作符的完整列表 |
+| [数学表达式](Math-Expressions) | 表达式语法、函数与运算符优先级 |
 
 ---
 
@@ -100,14 +100,14 @@ variables:
 
 | 类型 | YAML 触发键 | 说明 | 详细参考 |
 |------|-------------|------|----------|
-| **CHECK** | `check` | 条件判断 | [[详情|Check-Node]] |
-| **ACTION** | `action` 或动态推断 | 调用已注册动作 | [[详情|Action-Node]] |
-| **RETURN** | `return` | 返回值并终止 | [[详情|Return-Node]] |
-| **SWITCH** | `switch` | 多分支选择 | [[详情|Switch-Node]] |
-| **MATH** | `math` | 数学表达式求值 | [[详情|Math-Node]] |
-| **ANY** | `any` | OR 复合条件 | [[详情|Composite-Conditions]] |
-| **ALL** | `all` | AND 复合条件 | [[详情|Composite-Conditions]] |
-| **COLLECT** | `collect` | 集合遍历与筛选 | [[详情|Collect-Node]] |
+| **CHECK** | `check` | 条件判断 | [详情](Check-Node) |
+| **ACTION** | `action` 或动态推断 | 调用已注册动作 | [详情](Action-Node) |
+| **RETURN** | `return` | 返回值并终止 | [详情](Return-Node) |
+| **SWITCH** | `switch` | 多分支选择 | [详情](Switch-Node) |
+| **MATH** | `math` | 数学表达式求值 | [详情](Math-Node) |
+| **ANY** | `any` | OR 复合条件 | [详情](Composite-Conditions) |
+| **ALL** | `all` | AND 复合条件 | [详情](Composite-Conditions) |
+| **COLLECT** | `collect` | 集合遍历与筛选 | [详情](Collect-Node) |
 
 节点类型通过触发键自动推断，无需显式声明 `type` 字段。
 
