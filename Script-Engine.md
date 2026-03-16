@@ -72,6 +72,9 @@ variables:
   metaValue: "metadata[key]"
   quotedKey: "metadata['damage_all']"
 
+  # 动态变量索引：运行时用其他变量的值作为索引
+  dynamicItem: "player.inventory[{slotIndex}]"
+
   # payload 别名：直接引用载荷对象本身
   event: "$self"
 ```
@@ -84,6 +87,7 @@ variables:
 | 链式属性 | `entity.name` | 依次调用 `getEntity()` → `getName()` |
 | List 索引 | `inventory[0]` | 调用 `getInventory()` → `List.get(0)` |
 | Map 索引 | `metadata[key]` | 调用 `getMetadata()` → `Map.get("key")` |
+| 动态变量索引 | `inventory[{idx}]` | 运行时用变量 `idx` 的值作为索引 |
 | payload 别名 | `$self` | 直接引用载荷对象 |
 
 ### getter 查找优先级
@@ -150,6 +154,7 @@ player.inventory[0].amount
 | 属性访问 | `property` | 标准 getter 调用 |
 | List 索引 | `list[index]` | List.get(int) |
 | Map 索引 | `map[key]` | Map.get(String)，支持引号包裹 key |
+| 动态变量索引 | `list[{var}]` | 运行时用变量 `var` 的值作为索引 |
 
 ---
 

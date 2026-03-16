@@ -19,7 +19,9 @@
 | `ends_with` | 字符串 | 后缀匹配 |
 | `matches` | 字符串 | Java 正则全匹配 |
 | `contains` | 成员 | 字符串包含 / 集合成员检查 |
+| `contains_value` | 成员 | Map 值成员检查（仅限 Map 类型） |
 | `in` | 成员 | 检查变量值是否在给定列表中 |
+| `empty` | 空判断 | 检查集合、Map 或字符串是否为空 |
 
 ---
 
@@ -36,6 +38,8 @@
 | `eq`、`is`、`equal`、`equals` | `==` |
 | `ne`、`neq`、`not` | `!=` |
 | `gt` / `lt` / `gte` / `lte` | `>` / `<` / `>=` / `<=` |
+| `isEmpty`、`is_empty` | `empty` |
+| `containsvalue`、`containsValue`、`hasValue`、`has_value` | `contains_value` |
 
 ---
 
@@ -147,3 +151,32 @@ flow:
   op: "in"
   value: ["DIAMOND_SWORD", "IRON_SWORD", "NETHERITE_SWORD"]
 ```
+
+### empty / !empty
+
+```yaml
+# 集合为空时通过
+- check: items
+  op: "empty"
+
+# 集合不为空时通过
+- check: items
+  op: "!empty"
+
+# 字符串为空时通过
+- check: name
+  op: "empty"
+```
+
+支持类型：`Collection`、`Map`、`String`。
+
+### contains_value
+
+```yaml
+# 检查 Map 是否包含指定值
+- check: metadata
+  op: "contains_value"
+  value: "diamond"
+```
+
+仅限 `Map` 类型使用。若需检查 Map 是否包含指定键，请使用 `contains`。

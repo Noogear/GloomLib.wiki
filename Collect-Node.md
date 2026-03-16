@@ -2,13 +2,14 @@
 
 `collect` 节点用于遍历集合或数组变量，按条件筛选、计数或提取元素。
 
-支持 `List`、`Set`、`Collection`、`Map`（遍历 values）和 Java 数组（`String[]`、`int[]` 等）。
+支持 `List`、`Set`、`Collection`、`Map` 和 Java 数组（`String[]`、`int[]` 等）。
 
 ## 基本格式
 
 ```yaml
 - collect: <collectionVariable>
   op: "<operation>"
+  iterate: "values"           # Map 遍历模式（可选，详见下方）
   match:
     - check: "$it"
       op: "<operator>"
@@ -22,6 +23,7 @@
 |------|------|------|------|
 | `collect` | String | **是** | 集合变量名 |
 | `op` | String | **是** | 操作类型 |
+| `iterate` | String | 否 | Map 遍历模式：`values`（默认）、`keys`、`entries` |
 | `match` | List | **是** | 内联谓词子脚本（标准 `check` 节点列表，AND 关系） |
 | `store` | String | 视操作 | 结果存储变量名 |
 | `on_fail` | List | 否 | 量词操作失败时执行的节点列表 |
@@ -229,9 +231,83 @@ match:
 | `Set<T>` | 集合 |
 | `Collection<T>` | 任意 Collection |
 | `T[]` | Java 数组（`String[]`、`int[]`、`double[]` 等） |
-| `Map<K, V>` | 遍历 values 集合 |
+| `Map<K, V>` | 默认遍历 values，可通过 `iterate` 字段切换 |
 
 引擎自动推断元素类型，为匹配条件选择正确的比较方式。
+
+---
+
+## Map 遍历模式
+
+当集合变量为 `Map` 类型时，可通过 `iterate` 字段控制遍历方式：
+
+| 模式 | `iterate` 值 | `$it` 指代 | 说明 |
+|------|--------------|------------|------|
+| 值遍历 | `values`（默认） | Map 的 value | 向后兼容的默认行为 |
+| 键遍历 | `keys` | Map 的 key | 遍历所有键 |
+| 键值对遍历 | `entries` | 不可用 | 使用 `$key` 和 `$value` 双变量 |
+
+### 默认模式（values）
+
+不指定 `iterate` 时，默认遍历 Map 的值集合：
+
+```yaml
+- collect: scoreMap
+  op: exists
+  match:
+    - check: "$it"
+      op: ">="
+      value: 90
+```
+
+### 键遍历模式（keys）
+
+```yaml
+- collect: metadata
+  op: exists
+  iterate: keys
+  match:
+    - check: "$it"
+      op: "starts_with"
+      value: "buff_"
+```
+
+### 键值对遍历模式（entries）
+
+`entries` 模式下，match 中使用 `$key` 和 `$value` 代替 `$it` 来分别引用当前键值对的键和值：
+
+```yaml
+# 检查是否存在 key 以 "att" 开头的条目
+- collect: stats
+  op: exists
+  iterate: entries
+  match:
+    - check: "$key"
+      op: "starts_with"
+      value: "att"
+
+# 统计 value >= 70 的条目数量
+- collect: stats
+  op: count
+  iterate: entries
+  store: "highCount"
+  match:
+    - check: "$value"
+      op: ">="
+      value: 70
+
+# 组合条件：key 和 value 同时满足
+- collect: stats
+  op: exists
+  iterate: entries
+  match:
+    - check: "$key"
+      op: "starts_with"
+      value: "att"
+    - check: "$value"
+      op: ">="
+      value: 90
+```
 
 ---
 

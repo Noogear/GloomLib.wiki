@@ -117,4 +117,29 @@ flow:
     - return
 ```
 
+### 空判断
+
+```yaml
+# 集合为空时通过
+- check: items
+  op: "empty"
+
+# 集合不为空时通过
+- check: items
+  op: "!empty"
+```
+
+支持 `Collection`、`Map`、`String` 类型。
+
+### Map 值成员检查
+
+```yaml
+# 检查 Map 是否包含指定值
+- check: metadata
+  op: "contains_value"
+  value: "diamond"
+```
+
+仅限 `Map` 类型。若检查键是否存在，请使用 `contains`。
+
 > 操作符完整列表 → [操作符参考](Operators)
